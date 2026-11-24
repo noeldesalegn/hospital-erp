@@ -1,0 +1,85 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HrmEmployeeController;
+use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\ProcurementController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\FixedAssetController;
+use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\OperationsController;
+
+// Public ZKTeco Webhook (Exempt from CSRF)
+Route::any('/iclock/cdata', [AttendanceController::class, 'handleAdmsPush'])->name('iclock.cdata');
+Route::any('/iclock/getrequest', fn() => response('OK', 200)->header('Content-Type', 'text/plain'));
+
+// Authentication Routes
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Protected ERP System
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // HR Exclusive Modules
+    Route::middleware(['role:HR'])->group(function () {
+        Route::prefix('hrm')->name('hrm.')->group(function () {
+            Route::get('/employees', [HrmEmployeeController::class, 'index'])->name('employees.index');
+            Route::post('/employees', [HrmEmployeeController::class, 'store'])->name('employees.store');
+            Route::get('/employees/{employee}/dossier', [EmployeeDocumentController::class, 'showDossier'])->name('employees.dossier');
+            Route::post('/employees/{employee}/documents', [EmployeeDocumentController::class, 'storeDocument'])->name('employees.documents.store');
+            Route::patch('/documents/{document}/status', [EmployeeDocumentController::class, 'updateStatus'])->name('documents.status');
+        });
+
+        Route::prefix('attendance')->name('attendance.')->group(function () {
+            Route::get('/', [AttendanceController::class, 'index'])->name('index');
+            Route::post('/devices/{device}/poll', [AttendanceController::class, 'pollLanDevice'])->name('devices.poll');
+            Route::post('/import-dat', [AttendanceController::class, 'importUsbDat'])->name('import.dat');
+            Route::post('/manual-entry', [AttendanceController::class, 'storeManualEntry'])->name('manual.store');
+            Route::post('/bulk-sheet', [AttendanceController::class, 'storeBulkSheet'])->name('bulk.store');
+        });
+    });
+
+    // Finance Exclusive Modules
+    Route::middleware(['role:FINANCE'])->group(function () {
+        Route::prefix('payroll')->name('payroll.')->group(function () {
+            Route::get('/', [PayrollController::class, 'index'])->name('index');
+            Route::post('/generate-run', [PayrollController::class, 'generatePayrollRun'])->name('run.generate');
+        });
+
+        Route::prefix('finance')->name('finance.')->group(function () {
+            Route::get('/', [FinanceController::class, 'index'])->name('index');
+        });
+
+        Route::prefix('procurement')->name('procurement.')->group(function () {
+            Route::get('/', [ProcurementController::class, 'index'])->name('index');
+        });
+    });
+
+    // Biomedical / Engineering Exclusive Modules
+    Route::middleware(['role:BIOMEDICAL'])->group(function () {
+        Route::prefix('assets')->name('assets.')->group(function () {
+            Route::get('/', [FixedAssetController::class, 'index'])->name('index');
+            Route::post('/', [FixedAssetController::class, 'store'])->name('store');
+        });
+
+        Route::prefix('inventory')->name('inventory.')->group(function () {
+            Route::get('/', [InventoryController::class, 'index'])->name('index');
+        });
+
+        Route::prefix('operations')->name('operations.')->group(function () {
+            Route::get('/', [OperationsController::class, 'index'])->name('index');
+        });
+    });
+
+    // Administration
+    Route::prefix('administration')->name('admin.')->group(function () {
+        Route::get('/workflows', [ProcurementController::class, 'workflowsIndex'])->name('workflows.index');
+    });
+});

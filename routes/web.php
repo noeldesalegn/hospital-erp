@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HrmEmployeeController;
 use App\Http\Controllers\EmployeeDocumentController;
@@ -99,7 +100,11 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // Administration
-    Route::prefix('administration')->name('admin.')->group(function () {
+    Route::middleware(['role:ADMIN'])->prefix('administration')->name('admin.')->group(function () {
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRoleAndStatus'])->name('users.role');
+        Route::patch('/users/{user}/password', [AdminUserController::class, 'resetPassword'])->name('users.password');
         Route::get('/workflows', [ProcurementController::class, 'workflowsIndex'])->name('workflows.index');
     });
 });

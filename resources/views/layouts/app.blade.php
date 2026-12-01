@@ -24,6 +24,18 @@
             </div>
 
             <nav class="p-3 space-y-1 text-xs">
+                <!-- Admin Only Section -->
+                @if(auth()->user()->role === 'ADMIN')
+                    <div class="pt-3 pb-1">
+                        <p class="px-3 text-[10px] font-bold text-slate-500 uppercase tracking-wider">System Administration</p>
+                    </div>
+
+                    <a href="{{ route('admin.users.index') }}" 
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.users.*') ? 'bg-teal-600 text-white shadow-sm' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>🔐</span>
+                        <span>Users & Role Access</span>
+                    </a>
+                @endif
                 @if(auth()->user()->hasRole('HR'))
                     <a href="{{ route('hrm.employees.index') }}" 
                        class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('hrm.*') ? 'bg-teal-600 text-white shadow-sm' : 'hover:bg-slate-800 hover:text-white' }}">

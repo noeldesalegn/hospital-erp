@@ -46,6 +46,7 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 
+    
     // Finance Exclusive Modules
     Route::middleware(['role:FINANCE'])->group(function () {
         Route::prefix('payroll')->name('payroll.')->group(function () {

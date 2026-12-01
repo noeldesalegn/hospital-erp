@@ -60,8 +60,16 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/cashier-receipts', [FinanceController::class, 'storeCashierReceipt'])->name('cashier.store');
             Route::post('/credit-claims', [FinanceController::class, 'storeCreditClaim'])->name('credit.store');
         });
+        // 6 & 12. Procurement, Flexible Approval Chain, Suppliers & Contracts
         Route::prefix('procurement')->name('procurement.')->group(function () {
             Route::get('/', [ProcurementController::class, 'index'])->name('index');
+            Route::post('/requisitions', [ProcurementController::class, 'storeRequisition'])->name('requisitions.store');
+            Route::post('/requisitions/{id}/approve', [ProcurementController::class, 'approveStep'])->name('requisitions.approve');
+            Route::post('/requisitions/{id}/reject', [ProcurementController::class, 'rejectRequisition'])->name('requisitions.reject');
+            Route::post('/requisitions/{id}/issue-po', [ProcurementController::class, 'issuePurchaseOrder'])->name('requisitions.po');
+            Route::post('/suppliers', [ProcurementController::class, 'storeSupplier'])->name('suppliers.store');
+            Route::post('/workflow-steps', [ProcurementController::class, 'storeWorkflowStep'])->name('workflow.steps.store');
+            Route::delete('/workflow-steps/{id}', [ProcurementController::class, 'destroyWorkflowStep'])->name('workflow.steps.destroy');
         });
     });
 
@@ -87,7 +95,7 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/work-orders/{id}/resolve', [OperationsController::class, 'resolveWorkOrder'])->name('workorders.resolve');
         Route::post('/incidents', [OperationsController::class, 'storeIncident'])->name('incidents.store');
     });
-    
+
     });
 
     // Administration

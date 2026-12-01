@@ -46,7 +46,7 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 
-    
+
     // Finance Exclusive Modules
     Route::middleware(['role:FINANCE'])->group(function () {
         Route::prefix('payroll')->name('payroll.')->group(function () {
@@ -56,8 +56,10 @@ Route::middleware(['auth'])->group(function () {
 
         Route::prefix('finance')->name('finance.')->group(function () {
             Route::get('/', [FinanceController::class, 'index'])->name('index');
+            Route::post('/vouchers', [FinanceController::class, 'storeVoucher'])->name('vouchers.store');
+            Route::post('/cashier-receipts', [FinanceController::class, 'storeCashierReceipt'])->name('cashier.store');
+            Route::post('/credit-claims', [FinanceController::class, 'storeCreditClaim'])->name('credit.store');
         });
-
         Route::prefix('procurement')->name('procurement.')->group(function () {
             Route::get('/', [ProcurementController::class, 'index'])->name('index');
         });

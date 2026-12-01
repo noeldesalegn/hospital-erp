@@ -72,9 +72,13 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/', [FixedAssetController::class, 'store'])->name('store');
         });
 
-        Route::prefix('inventory')->name('inventory.')->group(function () {
-            Route::get('/', [InventoryController::class, 'index'])->name('index');
-        });
+        // 2. Store & Inventory (Accessible by all logged-in roles)
+    Route::prefix('inventory')->name('inventory.')->group(function () {
+        Route::get('/', [InventoryController::class, 'index'])->name('index');
+        Route::post('/items', [InventoryController::class, 'storeItem'])->name('items.store');
+        Route::post('/receipts', [InventoryController::class, 'storeReceipt'])->name('receipt.store');
+        Route::post('/issues', [InventoryController::class, 'storeIssue'])->name('issue.store');
+    });
 
         Route::prefix('operations')->name('operations.')->group(function () {
             Route::get('/', [OperationsController::class, 'index'])->name('index');

@@ -81,8 +81,13 @@ Route::middleware(['auth'])->group(function () {
     });
 
         Route::prefix('operations')->name('operations.')->group(function () {
-            Route::get('/', [OperationsController::class, 'index'])->name('index');
-        });
+        Route::get('/', [OperationsController::class, 'index'])->name('index');
+        Route::post('/fleet', [OperationsController::class, 'storeFleetLog'])->name('fleet.store');
+        Route::post('/work-orders', [OperationsController::class, 'storeWorkOrder'])->name('workorders.store');
+        Route::patch('/work-orders/{id}/resolve', [OperationsController::class, 'resolveWorkOrder'])->name('workorders.resolve');
+        Route::post('/incidents', [OperationsController::class, 'storeIncident'])->name('incidents.store');
+    });
+    
     });
 
     // Administration

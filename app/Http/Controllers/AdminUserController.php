@@ -44,6 +44,11 @@ class AdminUserController extends Controller
             'password'  => Hash::make($validated['password']),
             'is_active' => true,
         ]);
+        \App\Models\ActivityAuditLog::record(
+    'ROLE_SECURITY_CHANGE',
+    'New Hospital User Account Provisioned',
+    "Created account for {$validated['name']} ({$validated['email']}) with role {$validated['role']}."
+);
 
         return back()->with('success', "User account created for {$validated['name']} ({$validated['role']}).");
     }
@@ -69,6 +74,11 @@ class AdminUserController extends Controller
             'role'      => $validated['role'],
             'is_active' => (bool) $validated['is_active'],
         ]);
+        \App\Models\ActivityAuditLog::record(
+    'ROLE_SECURITY_CHANGE',
+    'User Role / Access Status Modified',
+    "Updated {$user->name} ({$user->email}) to Role: {$validated['role']}, Active: " . ($validated['is_active'] ? 'Yes' : 'Suspended') . "."
+);
 
         return back()->with('success', "Updated access profile for {$user->name}.");
     }
@@ -85,7 +95,32 @@ class AdminUserController extends Controller
         $user->update([
             'password' => Hash::make($validated['new_password']),
         ]);
-
+        \App\Models\ActivityAuditLog::record(
+    'ROLE_SECURITY_CHANGE',
+    'Administrative Password Reset',
+    "Forced password reset executed for {$user->name} ({$user->email})."
+);
         return back()->with('success', "Password reset successfully for {$user->name} ({$user->email}).");
+    }
+    public function auditLogs(Request $request)
+    {
+        $logs = \App\Models\ActivityAuditLog::query()
+            ->when($request->filled('category'), fn($q) => $q->where('event_category', $request->category))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('action_title', 'like', "%{$request->search}%")
+                  ->orWhere('details', 'like', "%{$request->search}%")
+                  ->orWhere('actor_name', 'like', "%{$request->search}%");
+            })
+            ->latest()
+            ->paginate(25);
+
+        $counts = [
+            'all'        => \App\Models\ActivityAuditLog::count(),
+            'attendance' => \App\Models\ActivityAuditLog::where('event_category', 'ATTENDANCE_OVERRIDE')->count(),
+            'payroll'    => \App\Models\ActivityAuditLog::where('event_category', 'PAYROLL_RUN')->count(),
+            'security'   => \App\Models\ActivityAuditLog::where('event_category', 'ROLE_SECURITY_CHANGE')->count(),
+        ];
+
+        return view('admin.audit_logs', compact('logs', 'counts'));
     }
 }

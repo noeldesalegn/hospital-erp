@@ -118,8 +118,14 @@ class AttendanceController extends Controller
         ]);
 
         $manualService->recordSingleManualAttendance($validated, auth()->id() ?? 1);
-
-        return back()->with('success', 'Manual attendance entry recorded with HR audit trail.');
+        
+        \App\Models\ActivityAuditLog::record(
+        'ATTENDANCE_OVERRIDE',
+        'Single Staff Manual Attendance Override',
+        "Employee ID #{$validated['employee_id']} on {$validated['attendance_date']} ({$validated['check_in_time']} - {$validated['check_out_time']}). Reason: [{$validated['manual_reason']}] {$validated['manual_remarks']}"
+         );
+       
+         return back()->with('success', 'Manual attendance entry recorded with HR audit trail.');
     }
 
     public function storeBulkSheet(Request $request, ManualAttendanceService $manualService)
@@ -150,7 +156,11 @@ class AttendanceController extends Controller
             ])->values()->all();
 
         $inserted = $manualService->recordBulkDepartmentAttendance($selectedRows, auth()->id() ?? 1);
-
+        \App\Models\ActivityAuditLog::record(
+        'ATTENDANCE_OVERRIDE',
+        'Bulk Department Shift Attendance Posted',
+        "Recorded manual attendance for {$inserted} employees on {$validated['attendance_date']}. Reason: [{$validated['manual_reason']}] {$validated['manual_remarks']}"
+        );
         return back()->with('success', "Bulk manual attendance recorded for {$inserted} employees.");
     }
 }

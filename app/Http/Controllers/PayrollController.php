@@ -49,6 +49,11 @@ class PayrollController extends Controller
 
             $payslips[] = array_merge(['employee' => $emp, 'overtime_hours' => $overtimeHours], $calc);
         }
+        \App\Models\ActivityAuditLog::record(
+        'PAYROLL_RUN',
+        "Monthly Payroll Register Computed ({$validated['period_month']})",
+        "Generated payslips for " . count($payslips) . " active staff (Employee Pension: {$validated['employee_pension_pct']}%, Employer Pension: {$validated['employer_pension_pct']}%)."
+        );
 
         return view('payroll.index', [
             'brackets'  => DB::table('payroll_tax_brackets')->orderBy('min_salary')->get(),

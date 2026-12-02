@@ -106,5 +106,6 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRoleAndStatus'])->name('users.role');
         Route::patch('/users/{user}/password', [AdminUserController::class, 'resetPassword'])->name('users.password');
         Route::get('/workflows', [ProcurementController::class, 'workflowsIndex'])->name('workflows.index');
-    });
+        Route::get('/audit-logs', [AdminUserController::class, 'auditLogs'])->name('audit.index');
+        });
 });

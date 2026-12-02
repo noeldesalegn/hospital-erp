@@ -35,6 +35,11 @@
                         <span>🔐</span>
                         <span>Users & Role Access</span>
                     </a>
+                    <a href="{{ route('admin.audit.index') }}" 
+                       class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.audit.*') ? 'bg-teal-600 text-white shadow-sm' : 'hover:bg-slate-800 hover:text-white' }}">
+                        <span>📜</span>
+                        <span>Activity & Audit Logs</span>
+                    </a>
                 @endif
                 @if(auth()->user()->hasRole('HR'))
                     <a href="{{ route('hrm.employees.index') }}" 

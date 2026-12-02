@@ -163,4 +163,127 @@ class AttendanceController extends Controller
         );
         return back()->with('success', "Bulk manual attendance recorded for {$inserted} employees.");
     }
+    /**
+     * Register a new ZKTeco biometric terminal
+     */
+    public function storeDevice(Request $request)
+    {
+        $validated = $request->validate([
+            'name'          => 'required|string|max:120',
+            'brand'         => 'required|string|max:60',
+            'protocol'      => 'required|in:LAN_SOCKET,ADMS_PUSH,USB_OFFLINE',
+            'ip_address'    => 'nullable|ipv4',
+            'port'          => 'required|integer|min:1|max:65535',
+            'serial_number' => 'required|string|max:80|unique:biometric_devices,serial_number',
+            'location'      => 'required|string|max:120',
+        ]);
+
+        $device = BiometricDevice::create([
+            'name'          => $validated['name'],
+            'brand'         => $validated['brand'],
+            'protocol'      => $validated['protocol'],
+            'ip_address'    => $validated['ip_address'] ?? null,
+            'port'          => $validated['port'],
+            'serial_number' => $validated['serial_number'],
+            'location'      => $validated['location'],
+            'is_online'     => false,
+        ]);
+
+        ActivityAuditLog::record(
+            'BIOMETRIC_DEVICE',
+            "Biometric Terminal Registered ({$device->name})",
+            "Serial: {$device->serial_number} | IP: " . ($device->ip_address ?? 'N/A') . ":{$device->port} | Location: {$device->location}"
+        );
+
+        return back()->with('success', "Terminal '{$device->name}' registered successfully.");
+    }
+
+    /**
+     * Update an existing terminal's IP address, port, protocol, or location
+     */
+    public function updateDevice(Request $request, BiometricDevice $device)
+    {
+        $validated = $request->validate([
+            'name'          => 'required|string|max:120',
+            'protocol'      => 'required|in:LAN_SOCKET,ADMS_PUSH,USB_OFFLINE',
+            'ip_address'    => 'nullable|ipv4',
+            'port'          => 'required|integer|min:1|max:65535',
+            'serial_number' => 'required|string|max:80|unique:biometric_devices,serial_number,' . $device->id,
+            'location'      => 'required|string|max:120',
+        ]);
+
+        $device->update($validated);
+
+        ActivityAuditLog::record(
+            'BIOMETRIC_DEVICE',
+            "Biometric Terminal Updated ({$device->name})",
+            "Updated endpoint to " . ($device->ip_address ?? 'N/A') . ":{$device->port} ({$device->protocol})."
+        );
+
+        return back()->with('success', "Terminal '{$device->name}' configuration updated.");
+    }
+
+    /**
+     * Remove a decommissioned terminal (preserves historical attendance logs)
+     */
+    public function destroyDevice(BiometricDevice $device)
+    {
+        $name   = $device->name;
+        $serial = $device->serial_number;
+        $device->delete();
+
+        ActivityAuditLog::record(
+            'BIOMETRIC_DEVICE',
+            "Biometric Terminal Removed ({$name})",
+            "Deleted terminal SN {$serial} from active registry."
+        );
+
+        return back()->with('success', "Terminal '{$name}' removed from registry.");
+    }
+
+    /**
+     * Run a live TCP/UDP socket reachability and latency diagnostic on a ZKTeco device
+     */
+    public function testDeviceConnection(BiometricDevice $device)
+    {
+        if ($device->protocol === 'USB_OFFLINE') {
+            return back()->with('success', "{$device->name} is configured for Offline USB .dat import (no LAN socket check required).");
+        }
+
+        if ($device->protocol === 'ADMS_PUSH') {
+            $lastSeen = $device->last_synced_at
+                ? $device->last_synced_at->diffForHumans()
+                : 'Never';
+            return back()->with('success', "ADMS Push Endpoint Ready (/iclock/cdata). Terminal SN {$device->serial_number} last pushed data: {$lastSeen}.");
+        }
+
+        if (empty($device->ip_address)) {
+            $device->update(['is_online' => false]);
+            return back()->withErrors(['device' => "Cannot test {$device->name}: No IPv4 address configured."]);
+        }
+
+        $startTime = microtime(true);
+        $errno     = 0;
+        $errstr    = '';
+
+        // ZKTeco devices communicate over UDP/TCP port 4370; probe TCP socket with 2-second timeout
+        $socket = @fsockopen($device->ip_address, (int) $device->port, $errno, $errstr, 2.0);
+        $latencyMs = round((microtime(true) - $startTime) * 1000, 1);
+
+        if ($socket) {
+            fclose($socket);
+            $device->update([
+                'is_online'      => true,
+                'last_synced_at' => now(),
+            ]);
+
+            return back()->with('success', "✅ ONLINE: {$device->name} ({$device->ip_address}:{$device->port}) responded in {$latencyMs} ms.");
+        }
+
+        $device->update(['is_online' => false]);
+
+        return back()->withErrors([
+            'device' => "❌ UNREACHABLE: {$device->name} ({$device->ip_address}:{$device->port}) timed out after {$latencyMs} ms. Error ({$errno}): {$errstr}. Check LAN cable, switch VLAN, or Windows Firewall.",
+        ]);
+    }
 }

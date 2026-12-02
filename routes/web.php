@@ -77,9 +77,13 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/employees/{employee}/documents', [EmployeeDocumentController::class, 'storeDocument'])->name('employees.documents.store');
             Route::patch('/documents/{document}/status', [EmployeeDocumentController::class, 'updateStatus'])->name('documents.status');
         });
-
+        
         Route::prefix('attendance')->name('attendance.')->group(function () {
             Route::get('/', [AttendanceController::class, 'index'])->name('index');
+            Route::post('/devices', [AttendanceController::class, 'storeDevice'])->name('devices.store');
+            Route::put('/devices/{device}', [AttendanceController::class, 'updateDevice'])->name('devices.update');
+            Route::delete('/devices/{device}', [AttendanceController::class, 'destroyDevice'])->name('devices.destroy');
+            Route::post('/devices/{device}/test', [AttendanceController::class, 'testDeviceConnection'])->name('devices.test');
             Route::post('/devices/{device}/poll', [AttendanceController::class, 'pollLanDevice'])->name('devices.poll');
             Route::post('/import-dat', [AttendanceController::class, 'importUsbDat'])->name('import.dat');
             Route::post('/manual-entry', [AttendanceController::class, 'storeManualEntry'])->name('manual.store');

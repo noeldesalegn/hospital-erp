@@ -113,6 +113,11 @@
                         <span>🛡️</span>
                         <span>Fleet, Facility & Incidents</span>
                     </a>
+                    <a href="{{ route('correspondence.index') }}" 
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('correspondence.*') ? 'bg-teal-600 text-white shadow-sm' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <span>📨</span>
+                    <span>Letters & Memo Registry</span>
+                </a>
                 @endif
             </nav>
         </div>

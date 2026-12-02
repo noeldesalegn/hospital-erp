@@ -6,6 +6,7 @@ use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HrmEmployeeController;
+use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\PayrollController;
@@ -57,6 +58,14 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/incidents', [OperationsController::class, 'storeIncident'])->name('incidents.store');
     });
 
+    // 4. Document & Correspondence Registry (Letters & Memos)
+    Route::prefix('correspondence')->name('correspondence.')->group(function () {
+        Route::get('/', [CorrespondenceController::class, 'index'])->name('index');
+        Route::post('/', [CorrespondenceController::class, 'store'])->name('store');
+        Route::patch('/{id}/status', [CorrespondenceController::class, 'updateStatus'])->name('status');
+        Route::get('/export-csv', [CorrespondenceController::class, 'exportCsv'])->name('export.csv');
+    });
+
     // =========================================================================
     // HR EXCLUSIVE MODULES
     // =========================================================================
@@ -86,6 +95,7 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('payroll')->name('payroll.')->group(function () {
             Route::get('/', [PayrollController::class, 'index'])->name('index');
             Route::post('/generate-run', [PayrollController::class, 'generatePayrollRun'])->name('run.generate');
+            Route::get('/payslip/{employee}', [PayrollController::class, 'showPayslip'])->name('payslip');
         });
         Route::get('/reports/payroll-csv', [ReportExportController::class, 'exportPayrollCsv'])->name('reports.payroll.csv');
 

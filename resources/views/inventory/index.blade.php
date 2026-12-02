@@ -5,6 +5,20 @@
     <h2 class="text-xl font-bold text-slate-900">Central Store & Inventory Management</h2>
     <p class="text-xs text-slate-500 mt-0.5">Goods Received Notes (GRN), Department Store Issues (SIV), and automated low-stock alerts</p>
 </div>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div>
+        <h2 class="text-xl font-bold text-slate-900">Central Store & Inventory Management</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Goods Received Notes (GRN), Department Store Issues (SIV), and automated low-stock alerts</p>
+    </div>
+    <div class="flex items-center gap-2 no-print">
+        <a href="{{ route('reports.inventory.csv') }}" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg shadow-sm">
+            ⬇ Export Stock CSV
+        </a>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm">
+            🖨️ Print Stock Sheet
+        </button>
+    </div>
+</div>
 
 <!-- Low-Stock Alert Banner -->
 @if($lowStockItems->isNotEmpty())

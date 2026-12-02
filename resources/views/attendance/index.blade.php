@@ -7,7 +7,17 @@
         <p class="text-xs text-slate-500 mt-0.5">ZKTeco LAN Socket Polling, ADMS Webhook, USB .dat Fallback, and Audited HR Manual Logs</p>
     </div>
 </div>
-
+<div class="flex flex-wrap items-center gap-2 no-print">
+    <form action="{{ route('reports.attendance.csv') }}" method="GET" class="inline-flex items-center gap-1.5">
+        <input type="month" name="month" value="{{ now()->format('Y-m') }}" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+        <button type="submit" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg shadow-sm">
+            ⬇ Download Attendance CSV
+        </button>
+    </form>
+    <button type="button" onclick="window.print()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm">
+        🖨️ Print Sheet
+    </button>
+</div>
 <!-- Row 1: Hardware Terminals & USB Fallback -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
     @forelse($devices as $dev)

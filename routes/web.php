@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HrmEmployeeController;
@@ -28,7 +29,37 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // HR Exclusive Modules
+    // =========================================================================
+    // UNIVERSAL MODULES (Accessible by ALL authenticated roles)
+    // =========================================================================
+
+    // 1. Fixed Assets & Barcodes
+    Route::prefix('assets')->name('assets.')->group(function () {
+        Route::get('/', [FixedAssetController::class, 'index'])->name('index');
+        Route::post('/', [FixedAssetController::class, 'store'])->name('store');
+    });
+
+    // 2. Store & Inventory
+    Route::prefix('inventory')->name('inventory.')->group(function () {
+        Route::get('/', [InventoryController::class, 'index'])->name('index');
+        Route::post('/items', [InventoryController::class, 'storeItem'])->name('items.store');
+        Route::post('/receipts', [InventoryController::class, 'storeReceipt'])->name('receipt.store');
+        Route::post('/issues', [InventoryController::class, 'storeIssue'])->name('issue.store');
+    });
+    Route::get('/reports/inventory-csv', [ReportExportController::class, 'exportInventoryCsv'])->name('reports.inventory.csv');
+
+    // 3. Fleet, Facility & Incidents
+    Route::prefix('operations')->name('operations.')->group(function () {
+        Route::get('/', [OperationsController::class, 'index'])->name('index');
+        Route::post('/fleet', [OperationsController::class, 'storeFleetLog'])->name('fleet.store');
+        Route::post('/work-orders', [OperationsController::class, 'storeWorkOrder'])->name('workorders.store');
+        Route::patch('/work-orders/{id}/resolve', [OperationsController::class, 'resolveWorkOrder'])->name('workorders.resolve');
+        Route::post('/incidents', [OperationsController::class, 'storeIncident'])->name('incidents.store');
+    });
+
+    // =========================================================================
+    // HR EXCLUSIVE MODULES
+    // =========================================================================
     Route::middleware(['role:HR'])->group(function () {
         Route::prefix('hrm')->name('hrm.')->group(function () {
             Route::get('/employees', [HrmEmployeeController::class, 'index'])->name('employees.index');
@@ -45,15 +76,18 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/manual-entry', [AttendanceController::class, 'storeManualEntry'])->name('manual.store');
             Route::post('/bulk-sheet', [AttendanceController::class, 'storeBulkSheet'])->name('bulk.store');
         });
+        Route::get('/reports/attendance-csv', [ReportExportController::class, 'exportAttendanceCsv'])->name('reports.attendance.csv');
     });
 
-
-    // Finance Exclusive Modules
+    // =========================================================================
+    // FINANCE EXCLUSIVE MODULES
+    // =========================================================================
     Route::middleware(['role:FINANCE'])->group(function () {
         Route::prefix('payroll')->name('payroll.')->group(function () {
             Route::get('/', [PayrollController::class, 'index'])->name('index');
             Route::post('/generate-run', [PayrollController::class, 'generatePayrollRun'])->name('run.generate');
         });
+        Route::get('/reports/payroll-csv', [ReportExportController::class, 'exportPayrollCsv'])->name('reports.payroll.csv');
 
         Route::prefix('finance')->name('finance.')->group(function () {
             Route::get('/', [FinanceController::class, 'index'])->name('index');
@@ -61,7 +95,7 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/cashier-receipts', [FinanceController::class, 'storeCashierReceipt'])->name('cashier.store');
             Route::post('/credit-claims', [FinanceController::class, 'storeCreditClaim'])->name('credit.store');
         });
-        // 6 & 12. Procurement, Flexible Approval Chain, Suppliers & Contracts
+
         Route::prefix('procurement')->name('procurement.')->group(function () {
             Route::get('/', [ProcurementController::class, 'index'])->name('index');
             Route::post('/requisitions', [ProcurementController::class, 'storeRequisition'])->name('requisitions.store');
@@ -74,32 +108,9 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 
-    // Biomedical / Engineering Exclusive Modules
-    Route::middleware(['role:BIOMEDICAL'])->group(function () {
-        Route::prefix('assets')->name('assets.')->group(function () {
-            Route::get('/', [FixedAssetController::class, 'index'])->name('index');
-            Route::post('/', [FixedAssetController::class, 'store'])->name('store');
-        });
-
-        // 2. Store & Inventory (Accessible by all logged-in roles)
-    Route::prefix('inventory')->name('inventory.')->group(function () {
-        Route::get('/', [InventoryController::class, 'index'])->name('index');
-        Route::post('/items', [InventoryController::class, 'storeItem'])->name('items.store');
-        Route::post('/receipts', [InventoryController::class, 'storeReceipt'])->name('receipt.store');
-        Route::post('/issues', [InventoryController::class, 'storeIssue'])->name('issue.store');
-    });
-
-        Route::prefix('operations')->name('operations.')->group(function () {
-        Route::get('/', [OperationsController::class, 'index'])->name('index');
-        Route::post('/fleet', [OperationsController::class, 'storeFleetLog'])->name('fleet.store');
-        Route::post('/work-orders', [OperationsController::class, 'storeWorkOrder'])->name('workorders.store');
-        Route::patch('/work-orders/{id}/resolve', [OperationsController::class, 'resolveWorkOrder'])->name('workorders.resolve');
-        Route::post('/incidents', [OperationsController::class, 'storeIncident'])->name('incidents.store');
-    });
-
-    });
-
-    // Administration
+    // =========================================================================
+    // SYSTEM ADMINISTRATION (Exclusive to ADMIN)
+    // =========================================================================
     Route::middleware(['role:ADMIN'])->prefix('administration')->name('admin.')->group(function () {
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
@@ -107,5 +118,5 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/users/{user}/password', [AdminUserController::class, 'resetPassword'])->name('users.password');
         Route::get('/workflows', [ProcurementController::class, 'workflowsIndex'])->name('workflows.index');
         Route::get('/audit-logs', [AdminUserController::class, 'auditLogs'])->name('audit.index');
-        });
+    });
 });

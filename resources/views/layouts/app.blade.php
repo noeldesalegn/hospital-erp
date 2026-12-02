@@ -6,6 +6,21 @@
     <title>Hospital Administration & ERP</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <style>
+        @media print {
+            aside, form, button, .no-print {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex font-sans antialiased">
 
@@ -24,6 +39,11 @@
             </div>
 
             <nav class="p-3 space-y-1 text-xs">
+                <a href="{{ route('dashboard') }}" 
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition mb-2 {{ request()->routeIs('dashboard') ? 'bg-teal-600 text-white shadow-sm' : 'hover:bg-slate-800 hover:text-white' }}">
+                    <span>📈</span>
+                    <span>Executive Dashboard</span>
+                </a>
                 <!-- Admin Only Section -->
                 @if(auth()->user()->role === 'ADMIN')
                     <div class="pt-3 pb-1">

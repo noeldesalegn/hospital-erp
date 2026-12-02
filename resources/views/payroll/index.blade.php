@@ -7,7 +7,18 @@
         <p class="text-xs text-slate-500 mt-0.5">Automated gross-to-net computation with dynamic bracket evaluation and pension contributions</p>
     </div>
 </div>
-
+<div class="flex flex-wrap items-center gap-2 no-print">
+    <a href="{{ route('reports.payroll.csv', [
+        'period_month' => $periodMonth ?? now()->format('Y-m'),
+        'employee_pension_pct' => $empPension ?? 7,
+        'employer_pension_pct' => $employerPension ?? 11
+    ]) }}" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg shadow-sm">
+        ⬇ Export Payroll CSV
+    </a>
+    <button type="button" onclick="window.print()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm">
+        🖨️ Print Register
+    </button>
+</div>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
     <!-- Active Tax Brackets -->
     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">

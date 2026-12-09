@@ -24,28 +24,83 @@
 
 <!-- Top Configuration Grid (Hidden when printing) -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6 no-print">
-    <!-- Active Tax Brackets -->
+    <!-- Active Tax Brackets (Editable) -->
     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-900 mb-1">Active Income Tax Brackets</h3>
-        <p class="text-[11px] text-slate-500 mb-3">Loaded dynamically from `payroll_tax_brackets` database table.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900">Active Income Tax Brackets (PAYE)</h3>
+                <p class="text-[11px] text-slate-500">Edit salary bands directly or sync with Proclamation No. 1395/2025.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <form action="{{ route('payroll.brackets.sync') }}" method="POST"
+                      onsubmit="return confirm('Replace current brackets with Proclamation No. 1395/2025 rates?');">
+                    @csrf
+                    <button type="submit" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold rounded-lg shadow-sm">
+                        ⚡ Sync Proc. 1395/2025
+                    </button>
+                </form>
+                <button type="button" onclick="document.getElementById('add-bracket-row').classList.toggle('hidden')"
+                        class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold rounded-lg">
+                    + Add Band
+                </button>
+            </div>
+        </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-200 text-slate-400 font-semibold">
-                        <th class="py-2">Salary Band (From)</th>
-                        <th class="py-2">Salary Band (To)</th>
-                        <th class="py-2">Tax Rate</th>
-                        <th class="py-2 text-right">Standard Deduction</th>
+                        <th class="py-2">From (ETB)</th>
+                        <th class="py-2">To (ETB)</th>
+                        <th class="py-2">Rate (%)</th>
+                        <th class="py-2">Quick Deduction</th>
+                        <th class="py-2 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
+                    <!-- Collapsible New Bracket Row -->
+                    <tr id="add-bracket-row" class="hidden bg-teal-50/60">
+                        <form action="{{ route('payroll.brackets.store') }}" method="POST">
+                            @csrf
+                            <td class="py-2 pr-1"><input type="number" step="0.01" name="min_salary" placeholder="0.00" required class="w-24 border border-slate-300 rounded px-2 py-1 font-mono bg-white"></td>
+                            <td class="py-2 pr-1"><input type="number" step="0.01" name="max_salary" placeholder="Blank = Over" class="w-28 border border-slate-300 rounded px-2 py-1 font-mono bg-white"></td>
+                            <td class="py-2 pr-1"><input type="number" step="0.01" name="rate_percent" placeholder="15" required class="w-16 border border-slate-300 rounded px-2 py-1 font-mono bg-white"></td>
+                            <td class="py-2 pr-1"><input type="number" step="0.01" name="deduction" placeholder="300.00" required class="w-24 border border-slate-300 rounded px-2 py-1 font-mono bg-white"></td>
+                            <td class="py-2 text-right"><button type="submit" class="px-2.5 py-1 bg-teal-700 text-white rounded font-semibold">Save</button></td>
+                        </form>
+                    </tr>
+
                     @foreach($brackets as $b)
                         <tr>
-                            <td class="py-2.5 font-mono">{{ number_format($b->min_salary, 2) }}</td>
-                            <td class="py-2.5 font-mono">{{ $b->max_salary !== null ? number_format($b->max_salary, 2) : 'Over' }}</td>
-                            <td class="py-2.5 font-bold text-teal-700">{{ $b->rate_percent }}%</td>
-                            <td class="py-2.5 text-right font-mono">{{ number_format($b->deduction, 2) }}</td>
+                            <form action="{{ route('payroll.brackets.update', $b->id) }}" method="POST">
+                                @csrf
+                                @method('PUT')
+                                <td class="py-2 pr-1">
+                                    <input type="number" step="0.01" name="min_salary" value="{{ $b->min_salary }}" required class="w-24 border border-slate-200 focus:border-teal-500 rounded px-2 py-1 font-mono">
+                                </td>
+                                <td class="py-2 pr-1">
+                                    <input type="number" step="0.01" name="max_salary" value="{{ $b->max_salary }}" placeholder="Over" class="w-28 border border-slate-200 focus:border-teal-500 rounded px-2 py-1 font-mono">
+                                </td>
+                                <td class="py-2 pr-1">
+                                    <input type="number" step="0.01" name="rate_percent" value="{{ $b->rate_percent }}" required class="w-16 border border-slate-200 focus:border-teal-500 rounded px-2 py-1 font-mono font-bold text-teal-700">
+                                </td>
+                                <td class="py-2 pr-1">
+                                    <input type="number" step="0.01" name="deduction" value="{{ $b->deduction }}" required class="w-24 border border-slate-200 focus:border-teal-500 rounded px-2 py-1 font-mono">
+                                </td>
+                                <td class="py-2 text-right whitespace-nowrap space-x-1">
+                                    <button type="submit" class="px-2 py-1 bg-slate-100 hover:bg-teal-700 hover:text-white text-slate-700 rounded text-[11px] font-semibold transition">
+                                        Update
+                                    </button>
+                            </form>
+                                    <form action="{{ route('payroll.brackets.destroy', $b->id) }}" method="POST" class="inline"
+                                          onsubmit="return confirm('Delete this tax bracket?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded text-[11px] font-semibold">
+                                            ✕
+                                        </button>
+                                    </form>
+                                </td>
                         </tr>
                     @endforeach
                 </tbody>

@@ -49,10 +49,14 @@
                                     {{ $emp->dossier_status }} ({{ $emp->dossier_completion_percentage }}%)
                                 </span>
                             </td>
-                            <td class="py-3 text-right">
+                            <td class="py-3 text-right whitespace-nowrap space-x-1">
                                 <a href="{{ route('hrm.employees.dossier', $emp) }}" 
-                                   class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-medium text-[11px] shadow-sm transition">
+                                   class="inline-block px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-medium text-[11px] shadow-sm transition">
                                     Dossier
+                                </a>
+                                <a href="{{ route('hrm.employees.clearance.form', $emp) }}" 
+                                   class="inline-block px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-700 hover:text-white text-rose-800 border border-rose-200 font-medium text-[11px] transition">
+                                    📋 Clearance
                                 </a>
                             </td>
                         </tr>

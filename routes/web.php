@@ -76,6 +76,11 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/employees/{employee}/dossier', [EmployeeDocumentController::class, 'showDossier'])->name('employees.dossier');
             Route::post('/employees/{employee}/documents', [EmployeeDocumentController::class, 'storeDocument'])->name('employees.documents.store');
             Route::patch('/documents/{document}/status', [EmployeeDocumentController::class, 'updateStatus'])->name('documents.status');
+
+            // Employee Exit Clearance & Offboarding
+            Route::get('/employees/{employee}/clearance', [HrmEmployeeController::class, 'showClearanceForm'])->name('employees.clearance.form');
+            Route::post('/employees/{employee}/clearance', [HrmEmployeeController::class, 'storeClearance'])->name('employees.clearance.store');
+            Route::get('/clearances/{clearance}/print', [HrmEmployeeController::class, 'printClearance'])->name('clearances.print');
         });
         
         Route::prefix('attendance')->name('attendance.')->group(function () {
@@ -100,6 +105,10 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [PayrollController::class, 'index'])->name('index');
             Route::post('/generate-run', [PayrollController::class, 'generatePayrollRun'])->name('run.generate');
             Route::get('/payslip/{employee}', [PayrollController::class, 'showPayslip'])->name('payslip');
+            Route::post('/brackets', [PayrollController::class, 'storeBracket'])->name('brackets.store');
+            Route::put('/brackets/{id}', [PayrollController::class, 'updateBracket'])->name('brackets.update');
+            Route::delete('/brackets/{id}', [PayrollController::class, 'destroyBracket'])->name('brackets.destroy');
+            Route::post('/brackets/sync-official', [PayrollController::class, 'syncOfficialBrackets'])->name('brackets.sync');
         });
         Route::get('/reports/payroll-csv', [ReportExportController::class, 'exportPayrollCsv'])->name('reports.payroll.csv');
 

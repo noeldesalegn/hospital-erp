@@ -64,4 +64,8 @@ class Employee extends Model
         $completed = $this->documents->whereIn('status', ['VERIFIED', 'WAIVED'])->count();
         return (int) round(($completed / $total) * 100);
     }
+    public function clearance()
+    {
+        return $this->hasOne(EmployeeClearance::class)->latestOfMany();
+    }
 }

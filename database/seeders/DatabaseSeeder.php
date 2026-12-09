@@ -327,13 +327,12 @@ class DatabaseSeeder extends Seeder
         // 5. CONFIGURABLE PAYROLL TAX BRACKETS
         // =====================================================================
         DB::table('payroll_tax_brackets')->insert([
-            ['min_salary' => 0.00,     'max_salary' => 600.00,    'rate_percent' => 0.00,  'deduction' => 0.00,    'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
-            ['min_salary' => 601.00,   'max_salary' => 1650.00,   'rate_percent' => 10.00, 'deduction' => 60.00,   'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
-            ['min_salary' => 1651.00,  'max_salary' => 3200.00,   'rate_percent' => 15.00, 'deduction' => 142.50,  'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
-            ['min_salary' => 3201.00,  'max_salary' => 5250.00,   'rate_percent' => 20.00, 'deduction' => 302.50,  'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
-            ['min_salary' => 5251.00,  'max_salary' => 7800.00,   'rate_percent' => 25.00, 'deduction' => 565.00,   'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
-            ['min_salary' => 7801.00,  'max_salary' => 10900.00,  'rate_percent' => 30.00, 'deduction' => 955.00,   'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
-            ['min_salary' => 10901.00, 'max_salary' => null,      'rate_percent' => 35.00, 'deduction' => 1500.00,  'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
+            ['min_salary' => 0.00,     'max_salary' => 2000.00,  'rate_percent' => 0.00,  'deduction' => 0.00,    'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
+            ['min_salary' => 2001.00,  'max_salary' => 4000.00,  'rate_percent' => 15.00, 'deduction' => 300.00,  'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
+            ['min_salary' => 4001.00,  'max_salary' => 7000.00,  'rate_percent' => 20.00, 'deduction' => 500.00,  'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
+            ['min_salary' => 7001.00,  'max_salary' => 10000.00, 'rate_percent' => 25.00, 'deduction' => 850.00,  'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
+            ['min_salary' => 10001.00, 'max_salary' => 14000.00, 'rate_percent' => 30.00, 'deduction' => 1350.00, 'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
+            ['min_salary' => 14001.00, 'max_salary' => null,     'rate_percent' => 35.00, 'deduction' => 2050.00, 'created_at' => Carbon::now(), 'updated_at' => Carbon::now()],
         ]);
 
         // =====================================================================

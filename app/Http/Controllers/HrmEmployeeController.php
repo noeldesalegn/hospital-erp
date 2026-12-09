@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Employee;
 use App\Models\Department;
 use App\Models\EmployeeDocument;
+use App\Models\EmployeeClearance;
+use App\Models\ActivityAuditLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class HrmEmployeeController extends Controller
@@ -86,5 +89,90 @@ class HrmEmployeeController extends Controller
         });
 
         return redirect()->route('hrm.employees.index')->with('success', 'Employee onboarded and personnel dossier initialized.');
+    }
+    public function showClearanceForm(Employee $employee)
+    {
+        $employee->load(['department', 'clearance']);
+        return view('hrm.clearance_form', compact('employee'));
+    }
+
+    public function storeClearance(Request $request, Employee $employee)
+    {
+        $validated = $request->validate([
+            'separation_type'         => 'required|in:RESIGNATION,TERMINATION,END_OF_CONTRACT,RETIREMENT',
+            'last_working_day'        => 'required|date',
+            'reason_notes'            => 'nullable|string|max:1000',
+            'dept_head_status'        => 'required|in:CLEARED,PENDING,HOLD',
+            'dept_head_remarks'       => 'nullable|string|max:255',
+            'store_inventory_status'  => 'required|in:CLEARED,PENDING,HOLD',
+            'store_inventory_remarks' => 'nullable|string|max:255',
+            'biomedical_it_status'    => 'required|in:CLEARED,PENDING,HOLD',
+            'biomedical_it_remarks'   => 'nullable|string|max:255',
+            'finance_status'          => 'required|in:CLEARED,PENDING,HOLD',
+            'finance_remarks'         => 'nullable|string|max:255',
+            'hr_status'               => 'required|in:CLEARED,PENDING,HOLD',
+            'hr_remarks'              => 'nullable|string|max:255',
+            'unpaid_salary_days'      => 'required|numeric|min:0|max:31',
+            'unused_leave_days'       => 'required|numeric|min:0|max:120',
+            'deductions_etb'          => 'required|numeric|min:0',
+            'deactivate_employee'     => 'nullable|boolean',
+        ]);
+
+        $allCleared = collect([
+            $validated['dept_head_status'],
+            $validated['store_inventory_status'],
+            $validated['biomedical_it_status'],
+            $validated['finance_status'],
+            $validated['hr_status'],
+        ])->every(fn ($status) => $status === 'CLEARED');
+
+        $existing = $employee->clearance;
+        $clearanceNo = $existing?->clearance_no ?? ('CLR-' . date('Y') . '-' . str_pad((EmployeeClearance::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT));
+
+        $clearance = EmployeeClearance::updateOrCreate(
+            ['employee_id' => $employee->id],
+            [
+                'clearance_no'            => $clearanceNo,
+                'separation_type'         => $validated['separation_type'],
+                'last_working_day'        => $validated['last_working_day'],
+                'reason_notes'            => $validated['reason_notes'] ?? null,
+                'dept_head_status'        => $validated['dept_head_status'],
+                'dept_head_remarks'       => $validated['dept_head_remarks'] ?? null,
+                'store_inventory_status'  => $validated['store_inventory_status'],
+                'store_inventory_remarks' => $validated['store_inventory_remarks'] ?? null,
+                'biomedical_it_status'    => $validated['biomedical_it_status'],
+                'biomedical_it_remarks'   => $validated['biomedical_it_remarks'] ?? null,
+                'finance_status'          => $validated['finance_status'],
+                'finance_remarks'         => $validated['finance_remarks'] ?? null,
+                'hr_status'               => $validated['hr_status'],
+                'hr_remarks'              => $validated['hr_remarks'] ?? null,
+                'unpaid_salary_days'      => $validated['unpaid_salary_days'],
+                'unused_leave_days'       => $validated['unused_leave_days'],
+                'deductions_etb'          => $validated['deductions_etb'],
+                'is_finalized'            => $allCleared,
+                'issued_by'               => Auth::id(),
+            ]
+        );
+
+        // Automatically deactivate employee from future payroll runs if requested or fully cleared
+        if ($request->boolean('deactivate_employee') || $allCleared) {
+            $employee->update(['is_active' => false]);
+        }
+
+        ActivityAuditLog::record(
+            'HRM',
+            "Exit Clearance Issued ({$clearance->clearance_no} — {$employee->full_name})",
+            "Type: {$clearance->separation_type} | Last Day: {$clearance->last_working_day->format('Y-m-d')} | Finalized: " . ($allCleared ? 'YES' : 'HOLD')
+        );
+
+        return redirect()
+            ->route('hrm.clearances.print', $clearance)
+            ->with('success', "Clearance record {$clearance->clearance_no} saved.");
+    }
+
+    public function printClearance(EmployeeClearance $clearance)
+    {
+        $clearance->load(['employee.department', 'issuer']);
+        return view('hrm.clearance_print', compact('clearance'));
     }
 }

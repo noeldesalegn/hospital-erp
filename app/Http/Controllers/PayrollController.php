@@ -91,4 +91,96 @@ class PayrollController extends Controller
             'attendanceSummary'
         ));
     }
+    public function storeBracket(Request $request)
+    {
+        $validated = $request->validate([
+            'min_salary'   => 'required|numeric|min:0',
+            'max_salary'   => 'nullable|numeric|gt:min_salary',
+            'rate_percent' => 'required|numeric|min:0|max:100',
+            'deduction'    => 'required|numeric|min:0',
+        ]);
+
+        DB::table('payroll_tax_brackets')->insert([
+            'min_salary'   => $validated['min_salary'],
+            'max_salary'   => $validated['max_salary'] ?? null,
+            'rate_percent' => $validated['rate_percent'],
+            'deduction'    => $validated['deduction'],
+            'created_at'   => now(),
+            'updated_at'   => now(),
+        ]);
+
+        ActivityAuditLog::record(
+            'PAYROLL_RUN',
+            'Added Income Tax Bracket',
+            "Band: {$validated['min_salary']} - " . ($validated['max_salary'] ?? 'Over') . " @ {$validated['rate_percent']}%"
+        );
+
+        return back()->with('success', 'New income tax bracket added.');
+    }
+
+    public function updateBracket(Request $request, int $id)
+    {
+        $validated = $request->validate([
+            'min_salary'   => 'required|numeric|min:0',
+            'max_salary'   => 'nullable|numeric|gt:min_salary',
+            'rate_percent' => 'required|numeric|min:0|max:100',
+            'deduction'    => 'required|numeric|min:0',
+        ]);
+
+        DB::table('payroll_tax_brackets')
+            ->where('id', $id)
+            ->update([
+                'min_salary'   => $validated['min_salary'],
+                'max_salary'   => $validated['max_salary'] ?? null,
+                'rate_percent' => $validated['rate_percent'],
+                'deduction'    => $validated['deduction'],
+                'updated_at'   => now(),
+            ]);
+
+        ActivityAuditLog::record(
+            'PAYROLL_RUN',
+            "Updated Income Tax Bracket (#{$id})",
+            "Updated band to {$validated['min_salary']} - " . ($validated['max_salary'] ?? 'Over') . " @ {$validated['rate_percent']}%"
+        );
+
+        return back()->with('success', 'Income tax bracket updated.');
+    }
+
+    public function destroyBracket(int $id)
+    {
+        DB::table('payroll_tax_brackets')->where('id', $id)->delete();
+
+        ActivityAuditLog::record(
+            'PAYROLL_RUN',
+            "Deleted Income Tax Bracket (#{$id})",
+            'Removed bracket row from active payroll tax schedule.'
+        );
+
+        return back()->with('success', 'Tax bracket removed.');
+    }
+
+    /**
+     * One-click reset to current Ethiopian PAYE brackets (Proclamation No. 1395/2025)
+     */
+    public function syncOfficialBrackets()
+    {
+        DB::table('payroll_tax_brackets')->truncate();
+
+        DB::table('payroll_tax_brackets')->insert([
+            ['min_salary' => 0.00,     'max_salary' => 2000.00,  'rate_percent' => 0.00,  'deduction' => 0.00,    'created_at' => now(), 'updated_at' => now()],
+            ['min_salary' => 2001.00,  'max_salary' => 4000.00,  'rate_percent' => 15.00, 'deduction' => 300.00,  'created_at' => now(), 'updated_at' => now()],
+            ['min_salary' => 4001.00,  'max_salary' => 7000.00,  'rate_percent' => 20.00, 'deduction' => 500.00,  'created_at' => now(), 'updated_at' => now()],
+            ['min_salary' => 7001.00,  'max_salary' => 10000.00, 'rate_percent' => 25.00, 'deduction' => 850.00,  'created_at' => now(), 'updated_at' => now()],
+            ['min_salary' => 10001.00, 'max_salary' => 14000.00, 'rate_percent' => 30.00, 'deduction' => 1350.00, 'created_at' => now(), 'updated_at' => now()],
+            ['min_salary' => 14001.00, 'max_salary' => null,     'rate_percent' => 35.00, 'deduction' => 2050.00, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        ActivityAuditLog::record(
+            'PAYROLL_RUN',
+            'Synced Official Ethiopian PAYE Brackets (Proc. 1395/2025)',
+            'Updated payroll_tax_brackets to the 6-band schedule (ETB 2,000 exempt threshold).'
+        );
+
+        return back()->with('success', 'Tax brackets updated to Proclamation No. 1395/2025 rates.');
+    }
 }

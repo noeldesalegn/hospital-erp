@@ -16,6 +16,7 @@ use App\Http\Controllers\FixedAssetController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\OperationsController;
 
+
 // Public ZKTeco Webhook (Exempt from CSRF)
 Route::any('/iclock/cdata', [AttendanceController::class, 'handleAdmsPush'])->name('iclock.cdata');
 Route::any('/iclock/getrequest', fn() => response('OK', 200)->header('Content-Type', 'text/plain'));
@@ -46,6 +47,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/items', [InventoryController::class, 'storeItem'])->name('items.store');
         Route::post('/receipts', [InventoryController::class, 'storeReceipt'])->name('receipt.store');
         Route::post('/issues', [InventoryController::class, 'storeIssue'])->name('issue.store');
+        Route::post('/inventory/checkouts', [InventoryController::class, 'storeCheckout'])->name('inventory.checkouts.store');
+        Route::patch('/inventory/checkouts/{checkout}/status', [InventoryController::class, 'updateCheckoutStatus'])->name('inventory.checkouts.status');
     });
     Route::get('/reports/inventory-csv', [ReportExportController::class, 'exportInventoryCsv'])->name('reports.inventory.csv');
 
@@ -81,7 +84,11 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/employees/{employee}/clearance', [HrmEmployeeController::class, 'showClearanceForm'])->name('employees.clearance.form');
             Route::post('/employees/{employee}/clearance', [HrmEmployeeController::class, 'storeClearance'])->name('employees.clearance.store');
             Route::get('/clearances/{clearance}/print', [HrmEmployeeController::class, 'printClearance'])->name('clearances.print');
-        });
+
+            // Hospital Departments Management
+            Route::post('/departments', [HrmEmployeeController::class, 'storeDepartment'])->name('departments.store');
+            Route::delete('/departments/{department}', [HrmEmployeeController::class, 'destroyDepartment'])->name('departments.destroy');
+            });
         
         Route::prefix('attendance')->name('attendance.')->group(function () {
             Route::get('/', [AttendanceController::class, 'index'])->name('index');
@@ -142,4 +149,5 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/workflows', [ProcurementController::class, 'workflowsIndex'])->name('workflows.index');
         Route::get('/audit-logs', [AdminUserController::class, 'auditLogs'])->name('audit.index');
     });
+    
 });

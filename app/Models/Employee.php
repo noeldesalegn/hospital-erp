@@ -68,4 +68,8 @@ class Employee extends Model
     {
         return $this->hasOne(EmployeeClearance::class)->latestOfMany();
     }
+    public function inventoryCheckouts()
+    {
+        return $this->hasMany(InventoryCheckout::class)->latest();
+    }
 }

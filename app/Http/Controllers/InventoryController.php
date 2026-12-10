@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Department;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\ActivityAuditLog;
+use App\Models\Employee;
+use App\Models\InventoryCheckout;
+use Illuminate\Http\Request;
 
 class InventoryController extends Controller
 {
@@ -171,5 +174,63 @@ class InventoryController extends Controller
         });
 
         return back()->with('success', "Store Issue Voucher (-{$validated['quantity']} {$item->unit}) recorded.");
+    }
+    public function storeCheckout(Request $request)
+    {
+        $validated = $request->validate([
+            'item_name'     => 'required|string|max:150',
+            'item_code'     => 'nullable|string|max:60',
+            'employee_id'   => 'required|exists:employees,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'quantity'      => 'required|numeric|gt:0',
+            'taken_date'    => 'required|date',
+            'notes'         => 'nullable|string|max:255',
+        ]);
+
+        $employee = Employee::findOrFail($validated['employee_id']);
+
+        $checkout = InventoryCheckout::create([
+            'item_name'             => $validated['item_name'],
+            'item_code'             => $validated['item_code'] ?? null,
+            'employee_id'           => $employee->id,
+            'department_id'         => $validated['department_id'] ?? $employee->department_id,
+            'quantity'              => $validated['quantity'],
+            'accountability_status' => 'IN_USE',
+            'taken_date'            => $validated['taken_date'],
+            'notes'                 => $validated['notes'] ?? null,
+            'issued_by'             => auth()->id(),
+        ]);
+
+        ActivityAuditLog::record(
+            'SYSTEM',
+            "Inventory Issued ({$checkout->item_name} -> {$employee->full_name})",
+            "Qty: {$checkout->quantity} | Date: {$checkout->taken_date->format('Y-m-d')} | Status: IN_USE"
+        );
+
+        return back()->with('success', "Recorded {$checkout->quantity} × {$checkout->item_name} under {$employee->full_name}'s accountability.");
+    }
+
+    public function updateCheckoutStatus(Request $request, InventoryCheckout $checkout)
+    {
+        $validated = $request->validate([
+            'accountability_status' => 'required|in:IN_USE,RETURNED,LOST_OR_DAMAGED',
+            'notes'                 => 'nullable|string|max:255',
+        ]);
+
+        $checkout->update([
+            'accountability_status' => $validated['accountability_status'],
+            'returned_date'         => $validated['accountability_status'] === 'RETURNED' ? now()->toDateString() : null,
+            'notes'                 => $validated['notes'] ?? $checkout->notes,
+        ]);
+
+        $checkout->loadMissing('employee');
+
+        ActivityAuditLog::record(
+            'SYSTEM',
+            "Inventory Accountability Updated ({$checkout->item_name})",
+            "Employee: " . ($checkout->employee->full_name ?? "#{$checkout->employee_id}") . " | Status: {$checkout->accountability_status}"
+        );
+
+        return back()->with('success', 'Item accountability status updated.');
     }
 }

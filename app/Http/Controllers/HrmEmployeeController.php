@@ -175,4 +175,63 @@ class HrmEmployeeController extends Controller
         $clearance->load(['employee.department', 'issuer']);
         return view('hrm.clearance_print', compact('clearance'));
     }
+    public function storeDepartment(Request $request)
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:120|unique:departments,name',
+            'code'        => 'nullable|string|max:20|unique:departments,code',
+            'description' => 'nullable|string|max:255',
+        ]);
+
+        $department = Department::create([
+            'name'        => $validated['name'],
+            'code'        => $validated['code'] ?? strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $validated['name']), 0, 6)),
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        ActivityAuditLog::record(
+            'HRM',
+            "Created Hospital Department ({$department->name})",
+            "Department Code: {$department->code}"
+        );
+
+        return back()->with('success', "Department '{$department->name}' added.");
+    }
+
+    public function updateDepartment(Request $request, Department $department)
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:120|unique:departments,name,' . $department->id,
+            'code'        => 'nullable|string|max:20|unique:departments,code,' . $department->id,
+            'description' => 'nullable|string|max:255',
+        ]);
+
+        $department->update($validated);
+
+        ActivityAuditLog::record(
+            'HRM',
+            "Updated Hospital Department (#{$department->id})",
+            "Renamed/updated to {$department->name}"
+        );
+
+        return back()->with('success', "Department '{$department->name}' updated.");
+    }
+
+    public function destroyDepartment(Department $department)
+    {
+        if ($department->employees()->exists()) {
+            return back()->with('error', "Cannot delete '{$department->name}' while staff members are still assigned to it.");
+        }
+
+        $name = $department->name;
+        $department->delete();
+
+        ActivityAuditLog::record(
+            'HRM',
+            "Deleted Hospital Department ({$name})",
+            'Removed unused department from HRM registry.'
+        );
+
+        return back()->with('success', "Department '{$name}' removed.");
+    }
 }

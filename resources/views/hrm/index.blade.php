@@ -157,5 +157,35 @@
             </button>
         </form>
     </div>
+    <!-- Hospital Departments Management Card -->
+    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-1">Hospital Departments & Units</h3>
+        <p class="text-[11px] text-slate-500 mb-3">Add clinical wards or administrative units for staff assignment.</p>
+
+        <form action="{{ route('hrm.departments.store') }}" method="POST" class="flex gap-2 mb-4 text-xs">
+            @csrf
+            <input type="text" name="name" placeholder="e.g. Dialysis Unit, NICU, MRI..." required
+                   class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-teal-500 outline-none">
+            <button type="submit" class="px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg shrink-0">
+                + Add
+            </button>
+        </form>
+
+        <div class="divide-y divide-slate-100 max-h-56 overflow-y-auto text-xs">
+            @foreach($departments as $dept)
+                <div class="py-2 flex items-center justify-between gap-2">
+                    <span class="font-medium text-slate-800">{{ $dept->name }}</span>
+                    <form action="{{ route('hrm.departments.destroy', $dept) }}" method="POST"
+                          onsubmit="return confirm('Delete {{ $dept->name }}?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold px-1.5 py-0.5 rounded hover:bg-rose-50">
+                            Remove
+                        </button>
+                    </form>
+                </div>
+            @endforeach
+        </div>
+    </div>
 </div>
 @endsection

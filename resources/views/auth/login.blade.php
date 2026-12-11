@@ -69,7 +69,7 @@
                     <strong class="text-teal-400">FINANCE:</strong><br>finance@hospital.local
                 </div>
                 <div class="bg-slate-900/80 p-2 rounded border border-slate-700/50">
-                    <strong class="text-teal-400">BIOMEDICAL:</strong><br>biomed@hospital.local
+                    <strong class="text-teal-400">STORE_MANAGER:</strong><br>biomed@hospital.local
                 </div>
             </div>
         </div>

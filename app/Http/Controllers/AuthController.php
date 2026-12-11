@@ -47,7 +47,7 @@ class AuthController extends Controller
         return match ($role) {
             'HR'         => redirect()->route('hrm.employees.index'),
             'FINANCE'    => redirect()->route('payroll.index'),
-            'BIOMEDICAL' => redirect()->route('assets.index'),
+            'STORE_MANAGER' => redirect()->route('assets.index'),
             default      => redirect()->route('hrm.employees.index'),
         };
     }

@@ -145,7 +145,7 @@
     <!-- Urgent Maintenance Work Orders -->
     <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold text-slate-900">Active Maintenance & Biomedical Work Orders</h3>
+            <h3 class="text-sm font-bold text-slate-900">Active Maintenance & STORE_MANAGER Work Orders</h3>
             <a href="{{ route('operations.index') }}" class="text-xs font-semibold text-teal-700 hover:underline">Operations &rarr;</a>
         </div>
         <table class="w-full text-xs text-left border-collapse">

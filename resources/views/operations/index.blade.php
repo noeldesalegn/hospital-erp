@@ -3,7 +3,7 @@
 @section('content')
 <div class="mb-6">
     <h2 class="text-xl font-bold text-slate-900">Fleet, Facility Maintenance & Incident Management</h2>
-    <p class="text-xs text-slate-500 mt-0.5">Ambulance dispatch logs, biomedical & plant maintenance work orders, and hospital security/safety incident reporting</p>
+    <p class="text-xs text-slate-500 mt-0.5">Ambulance dispatch logs, STORE_MANAGER & plant maintenance work orders, and hospital security/safety incident reporting</p>
 </div>
 
 <!-- KPI Summary Cards -->
@@ -86,7 +86,7 @@
     <!-- 2. Maintenance Work Order -->
     <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h3 class="text-sm font-bold text-slate-900 mb-1">2. Maintenance Work Order</h3>
-        <p class="text-[11px] text-slate-500 mb-3">Request biomedical equipment repair or facility upkeep.</p>
+        <p class="text-[11px] text-slate-500 mb-3">Request STORE_MANAGER equipment repair or facility upkeep.</p>
 
         <form action="{{ route('operations.workorders.store') }}" method="POST" class="space-y-2.5 text-xs">
             @csrf
@@ -106,7 +106,7 @@
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1">Category</label>
                     <select name="maintenance_type" class="w-full border border-slate-300 rounded-lg px-2 py-1.5">
-                        <option value="BIOMEDICAL_REPAIR">Biomedical Repair</option>
+                        <option value="STORE_MANAGER_REPAIR">STORE_MANAGER Repair</option>
                         <option value="PREVENTIVE_PM">Preventive PM</option>
                         <option value="HVAC_OXYGEN_PLANT">Oxygen Plant / HVAC</option>
                         <option value="ELECTRICAL_PLUMBING">Electrical / Plumbing</option>
@@ -190,7 +190,7 @@
 
 <!-- Active Maintenance Work Orders Table -->
 <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm mb-6">
-    <h3 class="text-sm font-bold text-slate-900 mb-3">Biomedical & Facility Maintenance Work Orders</h3>
+    <h3 class="text-sm font-bold text-slate-900 mb-3">STORE_MANAGER & Facility Maintenance Work Orders</h3>
     <div class="overflow-x-auto">
         <table class="w-full text-xs text-left border-collapse">
             <thead>

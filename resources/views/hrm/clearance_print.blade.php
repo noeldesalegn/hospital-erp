@@ -123,7 +123,7 @@
                             $rows = [
                                 ['dept' => '1. Department / Unit Head',         'status' => $clearance->dept_head_status,       'remarks' => $clearance->dept_head_remarks],
                                 ['dept' => '2. Central Medical Store & Supply', 'status' => $clearance->store_inventory_status, 'remarks' => $clearance->store_inventory_remarks],
-                                ['dept' => '3. Biomedical & ICT Services',      'status' => $clearance->biomedical_it_status,   'remarks' => $clearance->biomedical_it_remarks],
+                                ['dept' => '3. STORE_MANAGER & ICT Services',      'status' => $clearance->STORE_MANAGER_it_status,   'remarks' => $clearance->STORE_MANAGER_it_remarks],
                                 ['dept' => '4. Finance, Cashier & Credit',      'status' => $clearance->finance_status,         'remarks' => $clearance->finance_remarks],
                                 ['dept' => '5. Human Resource Management',      'status' => $clearance->hr_status,              'remarks' => $clearance->hr_remarks],
                             ];

@@ -146,7 +146,7 @@
             $units = [
                 ['key' => 'dept_head',       'label' => '1. Clinical / Administrative Department Head', 'hint' => 'Duty roster handover, ward keys, patient charts, narcotic keys'],
                 ['key' => 'store_inventory', 'label' => '2. Storeroom, Server Room & Tool Room',       'hint' => 'Issued stock, server rack/cabling access, tools, unreturned items'],
-                ['key' => 'biomedical_it',   'label' => '3. Biomedical Engineering & ICT Unit',        'hint' => 'Hospital laptop, radio, medical devices, ERP & biometric PIN revocation'],
+                ['key' => 'STORE_MANAGER_it',   'label' => '3. STORE_MANAGER Engineering & ICT Unit',        'hint' => 'Hospital laptop, radio, medical devices, ERP & biometric PIN revocation'],
                 ['key' => 'finance',         'label' => '4. Finance, Cashier & Credit Office',         'hint' => 'Salary advances, petty cash float, staff medical credit balance'],
                 ['key' => 'hr',              'label' => '5. Human Resource Management (HRM)',          'hint' => 'Hospital Staff ID badge, medical insurance card, pension file'],
             ];

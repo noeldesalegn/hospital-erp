@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('supplier_code', 30)->unique();
             $table->string('company_name');
-            $table->string('category'); // Pharmaceuticals, Biomedical Equipment, General Supplies, IT
+            $table->string('category'); // Pharmaceuticals, STORE_MANAGER Equipment, General Supplies, IT
             $table->string('tin_number', 50)->nullable();
             $table->string('contact_person');
             $table->string('phone', 40);

@@ -73,14 +73,14 @@ class OperationsController extends Controller
     }
 
     /**
-     * Submit Biomedical or Facility Maintenance Work Order
+     * Submit STORE_MANAGER or Facility Maintenance Work Order
      */
     public function storeWorkOrder(Request $request)
     {
         $validated = $request->validate([
             'department_id'       => 'required|exists:departments,id',
             'asset_or_location'   => 'required|string|max:255',
-            'maintenance_type'    => 'required|in:BIOMEDICAL_REPAIR,PREVENTIVE_PM,ELECTRICAL_PLUMBING,HVAC_OXYGEN_PLANT,IT_NETWORK',
+            'maintenance_type'    => 'required|in:STORE_MANAGER_REPAIR,PREVENTIVE_PM,ELECTRICAL_PLUMBING,HVAC_OXYGEN_PLANT,IT_NETWORK',
             'priority'            => 'required|in:LOW,MEDIUM,HIGH,CRITICAL_STAT',
             'issue_description'   => 'required|string|max:1000',
             'assigned_technician' => 'nullable|string|max:255',

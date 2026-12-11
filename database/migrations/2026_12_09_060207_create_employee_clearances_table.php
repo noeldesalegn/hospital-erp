@@ -26,8 +26,8 @@ return new class extends Migration
             $table->string('store_inventory_status')->default('CLEARED');
             $table->string('store_inventory_remarks')->nullable();
 
-            $table->string('biomedical_it_status')->default('CLEARED');
-            $table->string('biomedical_it_remarks')->nullable();
+            $table->string('STORE_MANAGER_it_status')->default('CLEARED');
+            $table->string('STORE_MANAGER_it_remarks')->nullable();
 
             $table->string('finance_status')->default('CLEARED');
             $table->string('finance_remarks')->nullable();

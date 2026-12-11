@@ -54,9 +54,9 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'biomed@hospital.local'],
             [
-                'name'      => 'Biomedical & Assets Lead',
+                'name'      => 'STORE_MANAGER & Assets Lead',
                 'password'  => bcrypt('password123'),
-                'role'      => 'BIOMEDICAL',
+                'role'      => 'STORE_MANAGER',
                 'is_active' => true,
             ]
         );
@@ -80,7 +80,7 @@ class DatabaseSeeder extends Seeder
 
         $deptBiomed = Department::create([
             'code'           => 'DEPT-BIOMED',
-            'name'           => 'Biomedical & IT Engineering',
+            'name'           => 'STORE_MANAGER & IT Engineering',
             'annual_budget'  => 1200000.00,
             'spent_budget'   => 160000.00,
         ]);
@@ -168,7 +168,7 @@ class DatabaseSeeder extends Seeder
             'biometric_pin'            => '1003',
             'full_name'                => 'Eng. Robel Kassahun',
             'department_id'            => $deptBiomed->id,
-            'job_title'                => 'Biomedical Equipment Engineer',
+            'job_title'                => 'STORE_MANAGER Equipment Engineer',
             'employment_type'          => 'Contract',
             'shift_mode'               => 'FIXED',
             'base_salary'              => 22000.00,
@@ -368,8 +368,8 @@ class DatabaseSeeder extends Seeder
 
         DB::table('suppliers')->insert([
             'supplier_code'   => 'SUP-3098',
-            'company_name'    => 'MedTech Biomedical Solutions PLC',
-            'category'        => 'Biomedical Equipment',
+            'company_name'    => 'MedTech STORE_MANAGER Solutions PLC',
+            'category'        => 'STORE_MANAGER Equipment',
             'tin_number'      => '0049182736',
             'contact_person'  => 'Eng. Kalkidan Bekele',
             'phone'           => '+251-912-887766',
@@ -416,7 +416,7 @@ class DatabaseSeeder extends Seeder
             'asset_tag'           => 'MED-EQ-0940',
             'barcode_value'       => 'MED-EQ-0940',
             'name'                => 'Mindray SV300 ICU Ventilator',
-            'category'            => 'Biomedical / Life Support',
+            'category'            => 'STORE_MANAGER / Life Support',
             'department_id'       => $deptICU->id,
             'purchase_date'       => Carbon::now()->subMonths(18),
             'purchase_cost'       => 450000.00,
@@ -448,7 +448,7 @@ class DatabaseSeeder extends Seeder
                 'voucher_number' => 'PV-2026-4101',
                 'department_id'  => $deptBiomed->id,
                 'voucher_type'   => 'SUPPLIER_SETTLEMENT',
-                'payee_name'     => 'MedTech Biomedical Solutions PLC',
+                'payee_name'     => 'MedTech STORE_MANAGER Solutions PLC',
                 'description'    => 'Preventive maintenance & oxygen sensor replacement for ICU ventilators',
                 'amount'         => 24500.00,
                 'voucher_date'   => Carbon::now()->subDays(3)->toDateString(),
@@ -637,7 +637,7 @@ class DatabaseSeeder extends Seeder
                 'wo_number'           => 'WO-2026-601',
                 'department_id'       => $deptICU->id,
                 'asset_or_location'   => 'MED-EQ-0940 (Mindray SV300 ICU Ventilator)',
-                'maintenance_type'    => 'BIOMEDICAL_REPAIR',
+                'maintenance_type'    => 'STORE_MANAGER_REPAIR',
                 'priority'            => 'HIGH',
                 'issue_description'   => 'Expiratory flow sensor calibration alert during pre-use self-test',
                 'assigned_technician' => 'Eng. Robel Kassahun',
@@ -667,7 +667,7 @@ class DatabaseSeeder extends Seeder
                 'severity'      => 'MODERATE',
                 'description'   => '14-minute municipal grid voltage drop; ATS automatically transferred hospital load to 500kVA Perkins generator within 6 seconds.',
                 'action_taken'  => 'Verified ICU/OR UPS continuity and logged generator runtime hours.',
-                'reported_by'   => 'Biomedical & Assets Lead',
+                'reported_by'   => 'STORE_MANAGER & Assets Lead',
                 'occurred_at'   => Carbon::now()->subHours(9),
                 'status'        => 'CONTAINED',
                 'created_at'    => Carbon::now(),
@@ -738,7 +738,7 @@ class DatabaseSeeder extends Seeder
         ActivityAuditLog::record(
             'ROLE_SECURITY_CHANGE',
             'Hospital ERP System Initialized & Seeded',
-            'Provisioned 4 RBAC user accounts (ADMIN, HR, FINANCE, BIOMEDICAL) and baseline operational records across all hospital departments.'
+            'Provisioned 4 RBAC user accounts (ADMIN, HR, FINANCE, STORE_MANAGER) and baseline operational records across all hospital departments.'
         );
     }
 }

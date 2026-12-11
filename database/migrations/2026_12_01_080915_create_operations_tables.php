@@ -23,13 +23,13 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 2. Biomedical & Facility Maintenance Work Orders
+        // 2. STORE_MANAGER & Facility Maintenance Work Orders
         Schema::create('maintenance_work_orders', function (Blueprint $table) {
             $table->id();
             $table->string('wo_number', 30)->unique();
             $table->foreignId('department_id')->constrained('departments')->cascadeOnDelete();
             $table->string('asset_or_location');
-            $table->enum('maintenance_type', ['BIOMEDICAL_REPAIR', 'PREVENTIVE_PM', 'ELECTRICAL_PLUMBING', 'HVAC_OXYGEN_PLANT', 'IT_NETWORK']);
+            $table->enum('maintenance_type', ['STORE_MANAGER_REPAIR', 'PREVENTIVE_PM', 'ELECTRICAL_PLUMBING', 'HVAC_OXYGEN_PLANT', 'IT_NETWORK']);
             $table->enum('priority', ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL_STAT'])->default('MEDIUM');
             $table->text('issue_description');
             $table->string('assigned_technician')->nullable();

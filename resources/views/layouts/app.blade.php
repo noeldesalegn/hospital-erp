@@ -95,7 +95,7 @@
                     </a>
                 @endif
 
-                @if(auth()->user()->hasRole('BIOMEDICAL'))
+                @if(auth()->user()->hasRole('STORE_MANAGER'))
                     <a href="{{ route('assets.index') }}" 
                        class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('assets.*') ? 'bg-teal-600 text-white shadow-sm' : 'hover:bg-slate-800 hover:text-white' }}">
                         <span>🏷️</span>

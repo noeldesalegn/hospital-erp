@@ -108,7 +108,7 @@
             <div class="grid grid-cols-2 gap-2">
                 <select name="category" class="border border-slate-300 rounded-lg px-2 py-1.5">
                     <option value="Pharmaceuticals & Consumables">Pharmaceuticals</option>
-                    <option value="Biomedical Equipment">Biomedical Tech</option>
+                    <option value="STORE_MANAGER Equipment">STORE_MANAGER Tech</option>
                     <option value="Laboratory Reagents">Lab Reagents</option>
                     <option value="General & Office Supplies">General Supplies</option>
                 </select>

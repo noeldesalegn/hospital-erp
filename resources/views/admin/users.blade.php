@@ -57,7 +57,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <select name="role" class="border border-slate-300 rounded px-2 py-1 text-[11px] font-mono font-semibold">
-                                        @foreach(['ADMIN', 'HR', 'FINANCE', 'BIOMEDICAL'] as $roleOption)
+                                        @foreach(['ADMIN', 'HR', 'FINANCE', 'STORE_MANAGER'] as $roleOption)
                                             <option value="{{ $roleOption }}" @selected($u->role === $roleOption)>{{ $roleOption }}</option>
                                         @endforeach
                                     </select>
@@ -116,7 +116,7 @@
                 <select name="role" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:ring-1 focus:ring-teal-500">
                     <option value="HR">HR — HRM, Employee Dossiers & Attendance</option>
                     <option value="FINANCE">FINANCE — Payroll, Procurement, Cashier & Credit</option>
-                    <option value="BIOMEDICAL">BIOMEDICAL — Assets, Store & Maintenance</option>
+                    <option value="STORE_MANAGER">STORE_MANAGER — Assets, Store & Maintenance</option>
                     <option value="ADMIN">ADMIN — Full Hospital ERP Access</option>
                 </select>
             </div>

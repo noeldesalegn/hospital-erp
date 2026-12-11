@@ -11,7 +11,7 @@ class AdminUserController extends Controller
 {
     public function index()
     {
-        $users = User::orderByRaw("FIELD(role, 'ADMIN', 'HR', 'FINANCE', 'BIOMEDICAL')")
+        $users = User::orderByRaw("FIELD(role, 'ADMIN', 'HR', 'FINANCE', 'STORE_MANAGER')")
             ->orderBy('name')
             ->get();
 
@@ -33,7 +33,7 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|max:255|unique:users,email',
-            'role'     => 'required|in:ADMIN,HR,FINANCE,BIOMEDICAL',
+            'role'     => 'required|in:ADMIN,HR,FINANCE,STORE_MANAGER',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
@@ -59,7 +59,7 @@ class AdminUserController extends Controller
     public function updateRoleAndStatus(Request $request, User $user)
     {
         $validated = $request->validate([
-            'role'      => 'required|in:ADMIN,HR,FINANCE,BIOMEDICAL',
+            'role'      => 'required|in:ADMIN,HR,FINANCE,STORE_MANAGER',
             'is_active' => 'required|boolean',
         ]);
 

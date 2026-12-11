@@ -3,7 +3,7 @@
 @section('content')
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
     <div>
-        <h2 class="text-xl font-bold text-slate-900">Fixed Assets & Biomedical Inventory</h2>
+        <h2 class="text-xl font-bold text-slate-900">Fixed Assets & STORE_MANAGER Inventory</h2>
         <p class="text-xs text-slate-500 mt-0.5">Straight-Line & Declining Balance Depreciation with Code-128 Barcode generation</p>
     </div>
 </div>
@@ -103,7 +103,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Category</label>
-                        <input type="text" name="category" placeholder="Biomedical / IT / Fleet" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:ring-1 focus:ring-teal-500">
+                        <input type="text" name="category" placeholder="STORE_MANAGER / IT / Fleet" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:ring-1 focus:ring-teal-500">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Department</label>
